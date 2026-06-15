@@ -1,6 +1,11 @@
 import random
 
-def spread_infection(G, agents, beta):
+def spread_infection(
+    G,
+    agents,
+    beta,
+    trust
+):
 
     newly_infected = []
 
@@ -17,29 +22,27 @@ def spread_infection(G, agents, beta):
 
             neighbor_agent = agents[neighbor]
 
-            print(
-                f"Node {node} checking neighbor {neighbor} "
-                f"state={neighbor_agent.state}"
-            )
-
             if neighbor_agent.state in [
                 "ATTACKER",
                 "INFECTED"
             ]:
 
-                infection_probability += 1
+                infection_probability += (
+                    beta *
+                    trust
+                )
 
-        print(
-            f"Node {node} final infection_probability="
-            f"{infection_probability}"
+        infection_probability = min(
+            infection_probability,
+            1.0
         )
 
-        if infection_probability > 0:
+        if random.random() < infection_probability:
 
             newly_infected.append(node)
-
-    print("NEWLY INFECTED:", newly_infected)
 
     for node in newly_infected:
 
         agents[node].state = "INFECTED"
+
+    return len(newly_infected)
